@@ -1,0 +1,80 @@
+
+.nonveg-page {
+  padding: 40px 6%;
+}
+
+.nonveg-page > h1 {
+  color: #40105b;
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.nonveg-subtitle {
+  color: #777;
+  margin-bottom: 30px;
+}
+
+.nonveg-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(200px, 1fr)
+  );
+  gap: 22px;
+}
+
+.nonveg-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px #00000012;
+  transition: 0.3s;
+}
+
+.nonveg-card:hover {
+  transform: translateY(-5px);
+}
+
+.nonveg-card img {
+  width: 100%;
+  height: 175px;
+  object-fit: cover;
+}
+
+.nonveg-details {
+  padding: 15px;
+}
+
+.nonveg-details h3 {
+  font-size: 17px;
+}
+
+.nonveg-details p {
+  color: #888;
+  margin: 10px 0;
+  font-size: 14px;
+}
+
+.nonveg-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nonveg-bottom h3 {
+  color: #35104c;
+}
+
+.nonveg-bottom button {
+  background: #7624a5;
+  color: white;
+  border: none;
+  padding: 9px 22px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.nonveg-bottom button:hover {
+  background: #501471;
+}
