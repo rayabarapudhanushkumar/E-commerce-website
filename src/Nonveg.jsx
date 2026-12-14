@@ -11,6 +11,7 @@ function Nonveg() {
   const handleAddToCart = (item) => {
     dispatch(addToCart(item));
     toast.success(`${item.name} added to cart!`);
+  };
 
   const products = [
     {
@@ -90,6 +91,5 @@ function Nonveg() {
     </div>
   );
 }
-};
 
 export default Nonveg;
