@@ -87,7 +87,6 @@ function Nonveg() {
         ))}
 
       </div>
-
     </div>
   );
 }
