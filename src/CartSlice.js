@@ -24,10 +24,28 @@ const cartSlice = createSlice({
 
                 state.push(finalObject);
             }
+        },
+        decreaseQuantity: (state, action) => {
+      const existingItem = state.find(
+        (item) => item.name === action.payload.name
+      );
+      if (existingItem) {
+        if (existingItem.quantity > 1) {
+          existingItem.quantity -= 1;
+        } else {
+          return state.filter((item) => item.name !== action.payload.name);
         }
+      }
+    },
+    removeFromCart: (state, action) => {
+      return state.filter((item) => item.name !== action.payload.name);
+    },
+    clearCart: () => {
+      return [];
+    },
     }
 });
 
-export const { addToCart } = cartSlice.actions;
+export const { addToCart,decreaseQuantity,removeFromCart,clearCart } = cartSlice.actions;
 
 export default cartSlice.reducer;

@@ -4,17 +4,16 @@ import Home from "./Home";
 import Veg from "./Veg";
 import Nonveg from "./Nonveg";
 import Contact from "./Contact";
+import Cart from "./Cart";
 import "./App.css";
 import { useSelector } from "react-redux";
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 function App() {
   const [page, setPage] = useState("home");
-  const [cart, setCart] = useState(0);
-
-  const addToCart = () => {
-    setCart(cart + 1);
-    alert("Product added to cart!");
-  };
+  const cartItems = useSelector((state) => state.cart);
+  const totalCartItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <div className="app">
@@ -31,15 +30,16 @@ function App() {
           <button onClick={() => setPage("contact")}>Contact</button>
         </nav>
 
-        <div className="cart">
-          🛍️ {cart}
+        <div className="cart" onClick={() => setPage("cart")} style={{ cursor: "pointer" }}>
+          🛍️ {totalCartItems}
         </div>
       </header>
 
       <main>
         {page === "home" && <Home setPage={setPage} />}
-        {page === "veg" && <Veg addToCart={addToCart} />}
-        {page === "nonveg" && <Nonveg addToCart={addToCart} />}
+        {page === "veg" && <Veg />}
+        {page === "nonveg" && <Nonveg />}
+        {page === "cart" && <Cart setPage={setPage} />}
         {page === "contact" && <Contact />}
       </main>
 
@@ -48,7 +48,15 @@ function App() {
         <p>Freshness delivered to your doorstep.</p>
         <p>© 2026 FreshMart. All rights reserved.</p>
       </footer>
-
+      <ToastContainer
+        position="top-right"
+        autoClose={2000}
+        hideProgressBar={false}
+        newestOnTop
+        closeOnClick
+        pauseOnHover
+        theme="colored"
+      />
     </div>
   );
 }
