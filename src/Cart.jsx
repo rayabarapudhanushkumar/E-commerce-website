@@ -1,116 +1,283 @@
-import React from "react";
-import { useSelector, useDispatch } from "react-redux";
-import { addToCart,decreaseQuantity,removeFromCart,clearCart } from "./CartSlice";
-import { toast } from "react-toastify";
-import "./Cart.css";
-import {QRCode} from 'react-qr-code';
 
-function Cart({ setPage }) {
-  const cartItems = useSelector((state) => state.cart);
+import React, { useState } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { toast } from "react-toastify";
+import { QRCode } from "react-qrcode-logo";
+import emailjs from "@emailjs/browser";
+
+import {
+  increaseQuantity,
+  decreaseQuantity,
+  removeFromCart,
+  clearCart
+} from "./redux/cartSlice";
+
+import "./Cart.css";
+
+function Cart() {
+    const [customerEmail, setCustomerEmail] = useState("");
   const dispatch = useDispatch();
 
+  const cartItems = useSelector(
+    (state) => state.cart.items
+  );
+
+  const [showQR, setShowQR] = useState(false);
+
   const totalItems = cartItems.reduce(
-    (sum, item) => sum + item.quantity,
+    (total, item) => total + item.quantity,
     0
   );
 
   const totalPrice = cartItems.reduce(
-    (sum, item) => sum + item.price * item.quantity,
+    (total, item) => total + item.price * item.quantity,
     0
   );
-  const handleIncrease = (item) => {
-    dispatch(addToCart(item));
-    toast.success(`${item.name} added to cart!`);
+  const templateParams = {
+    order_id: "ORDER123",
+    orders: cartItems.map((item) => ({
+      name: item.name,
+      price: (item.price * item.quantity).toFixed(2),
+      units: item.quantity,
+    })),
+    cost: {
+      shipping: 13,
+      tax: 10,
+      total: totalPrice.toFixed(2),
+    },
+    email: customerEmail,
+  };
+ let handleCheckout = () => {
+    emailjs
+      .send(
+        "service_85w0llk",
+        "template_7bu0it8",
+        templateParams,
+        "IXvY05OrCjHA3T_KK",
+      )
+      .then(() => {alert("✅ Email sent successfully");})
+     .catch((error) => {alert("❌ Email sending failed:", error);});
+  };
+  
+
+  const handleClearCart = () => {
+    dispatch(clearCart());
+    setShowQR(false);
+    toast.info("Cart cleared successfully!");
   };
 
-  const handleDecrease = (item) => {
-  dispatch(decreaseQuantity(item));
-  if (item.quantity > 1) {
-    toast.info(`Removed one ${item.name} from cart.`);
-  } else {
-    toast.error(`${item.name} deleted from cart!`);
-  }
-};
+  
 
-const handleRemove = (item) => {
-  dispatch(removeFromCart(item));
-  toast.error(`${item.name} deleted from cart!`);
-};
 
-const handleCheckout = () => {
-  dispatch(clearCart());
-  toast.success("Order placed successfully!");
-};
   return (
     <div className="cart-page">
-      <h1>Your Cart 🛍️</h1>
-      <p className="cart-subtitle">
-        Review your selected items before checkout.
-      </p>
+
+      <div className="cart-heading">
+        <h1>My Shopping Cart 🛒</h1>
+        <p className="cart-subtitle">
+          Your selected products are waiting for you!
+        </p>
+      </div>
 
       {cartItems.length === 0 ? (
-        <div className="cart-empty">
-          <h2>Your cart is empty</h2>
-          <p>Add fresh vegetables or non-veg items to get started.</p>
-          {typeof setPage === "function" && (
-            <button onClick={() => setPage("home")}>
-              Shop Now →
-            </button>
-          )}
-        </div>
-      ) : (
-        <div className="cart-container">
-          <div className="cart-items">
-            {cartItems.map((item, index) => (
-              <div className="cart-card" key={item.name || index}>
-                <img src={item.image} alt={item.name} />
 
-                <div className="cart-details">
+        <div className="empty-cart">
+          <h2>🛍️</h2>
+          <h2>Your cart is empty!</h2>
+          <p>Add some products to start shopping.</p>
+        </div>
+
+      ) : (
+
+        <div className="cart-layout">
+
+          {/* LEFT SIDE - CART PRODUCTS */}
+
+          <div className="cart-products">
+
+            <h2 className="section-title">
+              Cart Items ({totalItems})
+            </h2>
+
+            {cartItems.map((item) => (
+
+              <div className="cart-item" key={item.id}>
+
+                <img
+                  src={item.image}
+                  alt={item.name}
+                />
+
+                <div className="cart-item-info">
+
                   <h3>{item.name}</h3>
-                  <p className="cart-weight">{item.weight}</p>
-                  <p className="cart-unit-price">₹{item.price} each</p>
+
+                  <p>{item.weight}</p>
+
+                  <p className="cart-item-price">
+                    ₹{item.price}
+                  </p>
+
+                  <div className="quantity-controls">
+
+                    <button
+                      onClick={() =>
+                        dispatch(decreaseQuantity(item.id))
+                      }
+                    >
+                      -
+                    </button>
+
+                    <span>{item.quantity}</span>
+
+                    <button
+                      onClick={() =>
+                        dispatch(increaseQuantity(item.id))
+                      }
+                    >
+                      +
+                    </button>
+
+                  </div>
+
                 </div>
 
-               <div className="cart-actions">
-                  <button onClick={() => handleDecrease(item)}>-</button>
-                  <span className="cart-quantity">{item.quantity}</span>
-                  <button onClick={() => handleIncrease(item)}>+</button>
+                <div className="cart-item-actions">
+
+                  <h3>
+                    ₹{item.price * item.quantity}
+                  </h3>
+
                   <button
-                    className="cart-remove-btn"
-                    onClick={() => handleRemove(item)}
+                    className="remove-btn"
+                    onClick={() => {
+                      dispatch(removeFromCart(item.id));
+                      setShowQR(false);
+                      toast.info(`${item.name} removed from cart`);
+                    }}
                   >
                     Remove
                   </button>
+
                 </div>
 
-                <div className="cart-item-total">
-                  <h3>₹{item.price * item.quantity}</h3>
-                </div>
               </div>
+
             ))}
+
           </div>
 
-          <div className="cart-summary">
-            <h2>Order Summary</h2>
 
-            <div className="cart-summary-row">
-              <span>Total Items</span>
-              <span>{totalItems}</span>
+          {/* RIGHT SIDE - BILL DETAILS */}
+
+          <div className="cart-right">
+
+            <div className="cart-summary">
+
+              <h2>Bill Details</h2>
+
+              <div className="bill-row">
+                <span>Total Items</span>
+                <strong>{totalItems}</strong>
+              </div>
+
+              <div className="bill-row">
+                <span>Subtotal</span>
+                <strong>₹{totalPrice}</strong>
+              </div>
+
+              <div className="bill-row delivery-row">
+                <span>Delivery Charges</span>
+                <strong className="free-delivery">
+                  FREE
+                </strong>
+              </div>
+
+              <hr />
+
+              <div className="total-row">
+                <span>Total Amount</span>
+                <strong>₹{totalPrice}</strong>
+              </div>
+
+              <button
+                className="checkout-btn"
+                onClick={handleCheckout}
+              >
+                Proceed to Checkout
+              </button>
+
+              <button
+                className="clear-btn"
+                onClick={handleClearCart}
+              >
+                Clear Cart
+              </button>
+
             </div>
 
-            <div className="cart-summary-total">
-              <span>Total Amount</span>
-              <span>₹{totalPrice}</span>
+
+            {/* PAYMENT SECTION */}
+
+            <div className="payment-section">
+
+              <h2>Payment Options 💳</h2>
+
+              <p>
+                Pay easily using UPI by scanning the QR code.
+              </p>
+
+              <button
+                className="pay-btn"
+                onClick={() => setShowQR(!showQR)}
+              >
+                {showQR ? "Hide QR Code" : "Pay Now"}
+              </button>
+
+              {showQR && (
+
+                <div className="qr-container">
+
+                  <h3>Scan & Pay</h3>
+
+                  <p>
+                    Total Amount: ₹{totalPrice}
+                  </p>
+
+                  <QRCode
+                    value={`upi://pay?pa=7075683341-2@ybl&pn=Davik&am=${totalPrice.toFixed(2)}&cu=INR`}
+                    size={190}
+                    bgColor="#ffffff"
+                    fgColor="#000000"
+                    level="H"
+                  />
+
+                  <p className="qr-note">
+                    Scan this QR code using your UPI app.
+                  </p>
+
+                </div>
+
+              )}
+
             </div>
 
-            <button className="cart-checkout-btn" onClick={handleCheckout}>
-              Place Order
-            </button>
-            <h4>Scan upi to pay rs{totalPrice.toFixed(2)}</h4>
-            <QRCode value={`upi://pay?pa=rayabarapudhanushkumar@okicici&pn=DhanushStores&am=${totalPrice.toFixed(2)}&cu=INR`}/>
           </div>
+
         </div>
+        
+
       )}
+      <div>
+        <label> 📧 Enter your Gmail to receive order confirmation </label>
+        <input
+          type="email"
+          value={customerEmail}
+          onChange={(e) => setCustomerEmail(e.target.value)}
+          placeholder="you@example.com"
+        />
+      </div>
+       <button onClick={handleCheckout}>✅ Checkout & Send Email</button>
     </div>
   );
 }

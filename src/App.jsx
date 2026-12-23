@@ -1,87 +1,177 @@
 
-import React, { useState } from "react";
+import React from "react";
+import { useSelector } from "react-redux";
+
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  useNavigate,
+  useLocation
+} from "react-router-dom";
+
 import Home from "./Home";
 import Veg from "./Veg";
 import Nonveg from "./Nonveg";
 import Contact from "./Contact";
 import Cart from "./Cart";
-import "./App.css";
-import { useSelector } from "react-redux";
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import Register from "./Register";
 import Login from "./Login";
 
-function App() {
-  const [page, setPage] = useState("home");
-  const [user, setUser] = useState(() =>
-  JSON.parse(localStorage.getItem("loggedInUser"))
-);
+import "./App.css";
 
-const handleLogout = () => {
-  localStorage.removeItem("loggedInUser");
-  setUser(null);
-  setPage("home");
-};
-  const cartItems = useSelector((state) => state.cart);
-  const totalCartItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
+function Navbar() {
+
+  const cartItems = useSelector(
+    (state) => state.cart.items
+  );
+
+  const cartCount = cartItems.length;
+
+  const navigate = useNavigate();
+
+  // Update navbar whenever route changes
+  const location = useLocation();
+
+  const user = JSON.parse(
+    localStorage.getItem("loggedInUser")
+  );
+
+  const logoutLogics = () => {
+
+    localStorage.removeItem("loggedInUser");
+
+    alert("Logged out successfully!");
+
+    navigate("/login");
+
+  };
 
   return (
-    <div className="app">
 
-      <header className="navbar">
-        <div className="logo">
-          🛒 Fresh<span>Mart</span>
-        </div>
+    <header className="navbar">
 
-        <nav>
-          <button onClick={() => setPage("home")}>Home</button>
-          <button onClick={() => setPage("veg")}>Vegetables</button>
-          <button onClick={() => setPage("nonveg")}>Non-Veg</button>
-          <button onClick={() => setPage("contact")}>Contact</button>
-          <button onClick={() => setPage("Register")}>Register</button>
-          {user ? (
-  <>
-    <span>Welcome {user.email.split("@")[0]}</span>
-    <button onClick={handleLogout}>Logout</button>
-  </>
-) : (
-  <button onClick={() => setPage("login")}>Login</button>
-)}
+      <div className="logo">
+        🛒 Fresh<span>Mart</span>
+      </div>
 
-        </nav>
+      <nav>
 
-        <div className="cart" onClick={() => setPage("cart")} style={{ cursor: "pointer" }}>
-          🛍️ {totalCartItems}
-        </div>
-      </header>
+        <Link to="/">Home</Link>
 
-      <main>
-        {page === "home" && <Home setPage={setPage} />}
-        {page === "veg" && <Veg />}
-        {page === "nonveg" && <Nonveg />}
-        {page === "cart" && <Cart setPage={setPage} />}
-        {page === "contact" && <Contact />}
-        {page === "Register" && <Register/>}
-        {page === "login" && <Login setPage={setPage} onLogin={setUser} />}
-      </main>
+        <Link to="/veg">Vegetables</Link>
 
-      <footer className="footer">
-        <h2>FreshMart</h2>
-        <p>Freshness delivered to your doorstep.</p>
-        <p>© 2026 FreshMart. All rights reserved.</p>
-      </footer>
-      <ToastContainer
-        position="top-right"
-        autoClose={2000}
-        hideProgressBar={false}
-        newestOnTop
-        closeOnClick
-        pauseOnHover
-        theme="colored"
-      />
-    </div>
+        <Link to="/nonveg">Non-Veg</Link>
+
+        <Link to="/contact">Contact</Link>
+
+      </nav>
+
+      <button
+        className="cart"
+        onClick={() => navigate("/cart")}
+      >
+        🛒 Cart ({cartCount})
+      </button>
+
+      {user ? (
+
+        <>
+
+          <span>
+            Welcome, {user.name}
+          </span>
+
+          <button onClick={logoutLogics}>
+            Logout
+          </button>
+
+        </>
+
+      ) : (
+
+        <button onClick={() => navigate("/login")}>
+          Login / Sign Up
+        </button>
+
+      )}
+
+    </header>
+
   );
+
+}
+
+
+function App() {
+
+  return (
+
+    <BrowserRouter>
+
+      <div className="app">
+
+        <Navbar />
+
+        <main>
+
+          <Routes>
+
+            <Route
+              path="/"
+              element={<Home />}
+            />
+
+            <Route
+              path="/veg"
+              element={<Veg />}
+            />
+
+            <Route
+              path="/nonveg"
+              element={<Nonveg />}
+            />
+
+            <Route
+              path="/contact"
+              element={<Contact />}
+            />
+
+            <Route
+              path="/cart"
+              element={<Cart />}
+            />
+
+            <Route
+              path="/login"
+              element={<Login />}
+            />
+
+          </Routes>
+
+        </main>
+
+        <footer className="footer">
+
+          <h2>FreshMart</h2>
+
+          <p>
+            Freshness delivered to your doorstep.
+          </p>
+
+          <p>
+            © 2026 FreshMart. All rights reserved.
+          </p>
+
+        </footer>
+
+      </div>
+
+    </BrowserRouter>
+
+  );
+
 }
 
 export default App;
