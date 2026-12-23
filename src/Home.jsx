@@ -1,9 +1,12 @@
 
 import React from "react";
 import "./Home.css";
+import { useNavigate } from "react-router-dom";
 
 function Home({ setPage }) {
+  const navigate = useNavigate();
   return (
+
     <div className="home">
 
       <section className="hero">
@@ -21,7 +24,7 @@ function Home({ setPage }) {
             delivered straight to your home.
           </p>
 
-          <button onClick={() => setPage("veg")}>
+          <button onClick={() => navigate("/veg")}>
             Shop Now →
           </button>
         </div>
@@ -44,7 +47,7 @@ function Home({ setPage }) {
               alt="Fresh vegetables"
             />
             <h3>Fresh Vegetables</h3>
-            <button onClick={() => setPage("veg")}>
+            <button onClick={() => navigate("/veg")}>
               Explore →
             </button>
           </div>
@@ -55,7 +58,7 @@ function Home({ setPage }) {
               alt="Fresh chicken"
             />
             <h3>Fresh Non-Veg</h3>
-            <button onClick={() => setPage("nonveg")}>
+            <button onClick={() => navigate("/nonveg")}>
               Explore →
             </button>
           </div>

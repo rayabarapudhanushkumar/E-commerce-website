@@ -4,6 +4,8 @@ import { useSelector, useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import { QRCode } from "react-qrcode-logo";
 import emailjs from "@emailjs/browser";
+import Swal from "sweetalert2";
+import confetti from "canvas-confetti";
 
 import {
   increaseQuantity,
@@ -47,17 +49,65 @@ function Cart() {
     },
     email: customerEmail,
   };
- let handleCheckout = () => {
-    emailjs
-      .send(
-        "service_85w0llk",
-        "template_7bu0it8",
-        templateParams,
-        "IXvY05OrCjHA3T_KK",
-      )
-      .then(() => {alert("✅ Email sent successfully");})
-     .catch((error) => {alert("❌ Email sending failed:", error);});
-  };
+
+
+const handleCheckout = () => {
+  emailjs
+    .send(
+      "service_85w0llk",
+      "template_7bu0it8",
+      templateParams,
+      "IXvY05OrCjHA3T_KK"
+    )
+    .then(() => {
+
+      // 🎉 Confetti animation
+      confetti({
+        particleCount: 300,
+        spread: 120,
+        origin: { y: 0.6 }
+      });
+
+      Swal.fire({
+        icon: "success",
+        title: "✅ Order Placed!",
+        text: `Your order has been placed successfully.\nOrder ID: ${12345}`,
+
+        showConfirmButton: true,
+        confirmButtonText: "Track Order",
+        confirmButtonColor: "#2563eb",
+
+        showCancelButton: true,
+        cancelButtonText: "Close",
+        cancelButtonColor: "#ef4444",
+
+        timer: 10000,
+        timerProgressBar: true,
+
+      }).then((result) => {
+
+        if (result.isConfirmed) {
+          console.log("Track Order clicked");
+
+          // navigate("/track-order");
+        }
+
+      });
+
+    })
+    .catch((error) => {
+
+      console.error("Email sending failed:", error);
+
+      Swal.fire({
+        icon: "error",
+        title: "Email Failed!",
+        text: "Unable to send order confirmation email."
+      });
+
+    });
+};
+
   
 
   const handleClearCart = () => {
