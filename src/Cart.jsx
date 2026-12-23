@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { addToCart,decreaseQuantity,removeFromCart,clearCart } from "./CartSlice";
 import { toast } from "react-toastify";
 import "./Cart.css";
+import {QRCode} from 'react-qr-code';
 
 function Cart({ setPage }) {
   const cartItems = useSelector((state) => state.cart);
@@ -105,6 +106,8 @@ const handleCheckout = () => {
             <button className="cart-checkout-btn" onClick={handleCheckout}>
               Place Order
             </button>
+            <h4>Scan upi to pay rs{totalPrice.toFixed(2)}</h4>
+            <QRCode value={`upi://pay?pa=rayabarapudhanushkumar@okicici&pn=DhanushStores&am=${totalPrice.toFixed(2)}&cu=INR`}/>
           </div>
         </div>
       )}
